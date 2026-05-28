@@ -1,0 +1,4 @@
+dept_success:
+  - id: "部门管理-新增一级部门成功"
+    department_name_prefix: "自动化部门"
+    expect_type: "success"

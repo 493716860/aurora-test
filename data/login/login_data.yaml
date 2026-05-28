@@ -1,0 +1,12 @@
+login_failures:
+  - id: "手机号未注册测试"
+    username: "13800000000"
+    password: "Password123!"
+    expect_type: "fail"            # 标记为失败用例
+    expected_error: "该手机号未注册"
+
+  - id: "账号正确，登录成功"
+    username: "17700000002"
+    password: "123456"
+    expect_type: "success"         # 标记为成功用例
+    expected_url: "/dashboard/home" # 预期登录成功后，URL 包含的路径（根据你们系统的实际首页修改）

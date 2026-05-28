@@ -1,0 +1,13 @@
+# data/order/create_order.yaml
+create_order_cases:
+  - id: "正向场景-购买普通商品下单成功"
+    goods_id: "1001"
+    expect_type: "success"
+    expected_status: "待付款"
+    tags: ["smoke", "order_regression"]  # 动态打标签
+
+  - id: "异常场景-商品库存不足下单失败"
+    goods_id: "9999"
+    expect_type: "fail"
+    expected_error: "商品库存不足"
+    tags: ["order_regression"]
