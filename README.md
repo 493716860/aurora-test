@@ -16,6 +16,15 @@ AuroraTest 是一个面向长期维护的 Pytest 自动化测试框架。框架�
 
 ## 运行命令
 
+推荐使用 Python 3.11：
+
+```bash
+python3.11 -m venv .venv
+.venv/bin/python -m pip install --upgrade pip
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m playwright install chromium
+```
+
 ```bash
 .venv/bin/python -m pytest -q
 ```
@@ -126,6 +135,6 @@ trace 文件默认输出到 `report/traces`，并附加到 Allure 报告。
 
 GitHub Actions 配置在 `.github/workflows/ui-tests.yml`，会执行：
 
-- 安装 Python 3.9 依赖和 Chromium。
+- 安装 Python 3.11 依赖和 Chromium。
 - 运行 `python -m pytest -q -m "web and not mobile" --headless`。
 - 上传 `report/results`、`report/traces`、`logs` 作为产物。

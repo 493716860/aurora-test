@@ -114,9 +114,10 @@ pytest --refresh-auth
 ## 六、依赖与 CI 规范
 
 1. `requirements.txt` 必须锁定版本，避免 CI 与本地依赖漂移。
-2. CI 默认使用 `--headless` 执行，避免图形界面依赖。
-3. 当前 CI 只执行 `-m "web and not mobile"`，App UI 等 Web 端稳定后再接入。
-4. CI 产物至少保留：
+2. AuroraTest 推荐 Python 3.11；CI 和本地环境应尽量保持同一个 Python 小版本族。
+3. CI 默认使用 `--headless` 执行，避免图形界面依赖。
+4. 当前 CI 只执行 `-m "web and not mobile"`，App UI 等 Web 端稳定后再接入。
+5. CI 产物至少保留：
    - `report/results`：Allure 原始结果。
    - `report/traces`：Playwright trace。
    - `logs`：运行日志。
