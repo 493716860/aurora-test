@@ -19,6 +19,8 @@
    - 单页动作停留在当前页面时返回 `self`。
    - 页面跳转或模块切换时返回下一个 Page 对象。
    - 跨 Page 引用优先放在方法内部，避免循环导入。
+   - Page 方法不直接接收整份 YAML case；优先接收明确业务参数，例如 `username`、`password`、`department_name`。
+   - 页面断言优先复用 Playwright `expect` 或 BasePage 中带自动等待的断言方法，避免固定 sleep 和即时读取导致抖动。
 
 3. **Flows 层：`flows/`**
    - 表达跨页面、跨模块的业务流程。
@@ -28,6 +30,7 @@
 4. **Data 层：`data/`**
    - YAML 保存场景数据。
    - 账号、商品、订单状态、预期文案等业务数据不得硬编码在 Tests 层。
+   - 当前项目允许将真实测试账号维护在 YAML case 中；不要在未获明确要求时擅自迁移为环境变量或 CI secret。
    - 复杂动态数据后续可通过 factory/API helper 扩展。
 
 5. **Apis 层：`apis/`**
@@ -39,6 +42,8 @@
    - 只保留场景说明、Allure step、Flow/Page 调用和最终断言入口。
    - 不写底层查找元素、显式等待、复杂循环、跨页面编排细节。
    - 参数化标题必须使用 YAML 中的中文 `id`。
+   - 面向测试同事阅读优先；当显式拆分成功/失败用例能明显降低理解成本时，不为极限去重强行合并为动态网关。
+   - 根据 YAML 中的 `expect_type` 分发不同结果链路时，使用显式映射表，不使用 `getattr` 拼接方法名。
 
 7. **Utils/Config 层：`utils/`、`config/`**
    - `utils/` 放数据加载、日志等跨模块通用能力。
@@ -93,6 +98,10 @@ pytest --refresh-auth
 
 1. **登录模块**
    - 登录用例真实走 UI，用于验证登录页入口和跳转质量。
+   - `LoginPage.login_expect_success(username, password)` 成功后返回 `DashboardPage`。
+   - `LoginPage.login_expect_fail(username, password)` 失败后返回 `LoginPage`。
+   - 登录 YAML case 只在 Tests/fixture 层拆解，Page 层不绑定 YAML 字段结构。
+   - 正向登录账号密码按当前项目约定维护在 `data/login/login_data.yaml`；除非用户明确要求，不要改成环境变量注入。
 
 2. **组织架构 / 部门管理**
    - 用例路径：登录态首页 `/dashboard/home` -> 左侧菜单「组织架构」 ->「部门管理」->「添加部门」弹窗 -> 填写部门名称 -> 确定 -> 校验部门树出现新增部门。

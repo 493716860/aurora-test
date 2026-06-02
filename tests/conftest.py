@@ -14,7 +14,7 @@ import pytest
 from playwright.sync_api import sync_playwright
 
 from config.config import EnvironmentConfig
-from pages.login_page import LoginPage
+from pages.account.login_page import LoginPage
 from utils.data_loader import first_case, load_yaml_cases
 from utils.logger import logger
 
@@ -34,6 +34,7 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "smoke: 冒烟测试")
     config.addinivalue_line("markers", "regression: 回归测试")
     config.addinivalue_line("markers", "login: 登录模块用例")
+    config.addinivalue_line("markers", "register: 企业注册模块用例")
     config.addinivalue_line("markers", "order: 订单模块用例")
     config.addinivalue_line("markers", "organization: 组织架构模块用例")
     config.addinivalue_line("markers", "demo: 尚未接入真实系统的演示用例")
@@ -132,7 +133,10 @@ def _build_storage_state(browser, storage_state_path):
 
     context = browser.new_context()
     page = context.new_page()
-    LoginPage(page).login_expect_success(login_case).should_url_contain(login_case["expected_url"])
+    LoginPage(page).login_expect_success(
+        login_case["username"],
+        login_case["password"],
+    ).should_url_contain(login_case["expected_url"])
     context.storage_state(path=storage_state_path)
     context.close()
     logger.info(f"✅ 登录态已写入: {storage_state_path}")

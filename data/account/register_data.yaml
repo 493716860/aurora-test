@@ -1,0 +1,12 @@
+register_success:
+  - id: "企业注册-填写完整信息提交"
+    company_search_keyword: "华为"
+    company_name: "华为技术有限公司"
+    team_short_name: "自动化团队"
+    team_size: "51"
+    contact_name: "自动化联系人"
+    contact_position: "测试负责人"
+    phone: "15191670002"
+    verify_code: "123456"
+    expected_title: "企业注册 - 极客邦科技"
+    expect_type: "success"

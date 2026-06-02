@@ -25,11 +25,25 @@ python3.11 -m venv .venv
 .venv/bin/python -m playwright install chromium
 ```
 
+全量执行当前仓库内所有可收集用例：
+
 ```bash
 .venv/bin/python -m pytest -q
 ```
 
-指定环境：
+全量执行当前 Web 用例，排除未来预留的 App 用例：
+
+```bash
+.venv/bin/python -m pytest -q -m "web and not mobile"
+```
+
+CI 推荐使用无头模式执行 Web 全量：
+
+```bash
+.venv/bin/python -m pytest -q -m "web and not mobile" --headless
+```
+
+指定环境执行：
 
 ```bash
 .venv/bin/python -m pytest --env qa
@@ -47,7 +61,7 @@ python3.11 -m venv .venv
 .venv/bin/python -m pytest --refresh-auth
 ```
 
-按 marker 执行：
+按 marker 执行指定模块或分组：
 
 ```bash
 .venv/bin/python -m pytest -m login
@@ -56,10 +70,32 @@ python3.11 -m venv .venv
 .venv/bin/python -m pytest -m "order and smoke"
 ```
 
-CI 中使用无头模式：
+按文件、类、方法执行指定用例：
 
 ```bash
-.venv/bin/python -m pytest -q -m "web and not mobile" --headless
+.venv/bin/python -m pytest tests/test_login.py
+.venv/bin/python -m pytest tests/test_login.py::TestLogin
+.venv/bin/python -m pytest tests/test_login.py::TestLogin::test_login_success
+```
+
+按参数化中文标题执行某条 YAML case：
+
+```bash
+.venv/bin/python -m pytest "tests/test_login.py::TestLogin::test_login_failed[手机号未注册测试]"
+.venv/bin/python -m pytest "tests/test_login.py::TestLogin::test_login_success[账号正确，登录成功]"
+```
+
+按关键字模糊匹配执行：
+
+```bash
+.venv/bin/python -m pytest -k "login_success"
+.venv/bin/python -m pytest -k "部门管理"
+```
+
+只收集不执行，用于确认 nodeid 和参数化标题：
+
+```bash
+.venv/bin/python -m pytest --collect-only -q
 ```
 
 ## 双端扩展策略
@@ -79,6 +115,8 @@ CI 中使用无头模式：
 4. 如果需要前置或清理测试数据，在 `apis/<module>_api.py` 增加 API helper。
 5. 如果流程跨页面，在 `flows/<module>_flow.py` 增加编排。
 6. 在 `tests/<module>/` 编写场景入口。
+
+完整教程见：[新增 Web 业务模块教程](docs/add_web_module_guide.md)。
 
 ## YAML Case 示例
 
@@ -130,6 +168,53 @@ with allure.step("校验部门管理页面展示刚刚新增的部门"):
 - Playwright trace
 
 trace 文件默认输出到 `report/traces`，并附加到 Allure 报告。
+
+## 查看测试报告
+
+pytest 执行后会生成 Allure 原始结果：
+
+```bash
+report/results
+```
+
+Allure 用例详情中优先查看 `stderr` 附件。项目 logger 会把带时间戳的运行日志输出到 `stderr`，pytest 的 logging 捕获已关闭，避免报告里同时出现内容重复的 `log` 和 `stderr`。
+
+本地查看 Allure HTML 报告需要先安装 Allure CLI。macOS 可使用 Homebrew：
+
+```bash
+brew install allure
+```
+
+临时启动报告服务：
+
+```bash
+allure serve report/results
+```
+
+生成静态 HTML 报告：
+
+```bash
+allure generate report/results -o allure-report --clean
+allure open allure-report
+```
+
+Playwright trace 默认输出到：
+
+```bash
+report/traces
+```
+
+查看 trace：
+
+```bash
+.venv/bin/python -m playwright show-trace report/traces/<trace-file>.zip
+```
+
+CI 中会上传 3 类产物：
+
+- `allure-results`：对应 `report/results`
+- `playwright-traces`：对应 `report/traces`
+- `test-logs`：对应 `logs`
 
 ## CI 与报告
 

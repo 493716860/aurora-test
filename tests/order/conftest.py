@@ -6,7 +6,7 @@ from utils.logger import logger
 from utils.data_loader import first_case, load_yaml_cases
 
 
-login_cases = load_yaml_cases("data/login/login_data.yaml", "login_failures")
+login_cases = load_yaml_cases("data/account/login_data.yaml", "login_failures")
 
 
 @pytest.fixture(scope="function")
@@ -20,10 +20,10 @@ def order_list_page(login_page):
     login_case = first_case(login_cases, expect_type="success")
 
     # 1. 借用 login_page 一键登录，直接拿到主页对象
-    dashboard = (login_page.load()
-                 .switch_to_phone_tab()
-                 .fill_credentials(login_case["username"], login_case["password"])
-                 .click_submit_expect_success())
+    dashboard = login_page.login_expect_success(
+        login_case["username"],
+        login_case["password"],
+    )
 
     # 2. 从主页跳转到订单中心，拿到列表页对象
     order_list = dashboard.go_to_order_center()
